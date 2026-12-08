@@ -25,7 +25,7 @@ window.QUIZ_CONFIG = {
 
   // 参加者用ページの公開URL（GitHub Pages など）。末尾は index.html でもフォルダでも可
   // 空欄なら司会PCと同じサーバーの public/index.html を使う（デモ用）
-  playerUrl: "",
+  playerUrl: "https://hiroki0837-gif.github.io/3d-quiz/",   // GitHub Pages（リポジトリ hiroki0837-gif/3d-quiz）
 
   // 登録画面で選べる職種
   jobs: ["医師", "看護師", "看護助手", "薬剤師", "リハビリ", "クラーク・事務", "その他"]
