@@ -1,0 +1,22 @@
+/* =====================================================================
+   番組風の立体ロゴ（司会画面・スマホ共通）
+   .logo3d の font-size が「感謝祭」の文字の大きさ。ほかはすべて比率で決まる
+   ===================================================================== */
+.logo3d{display:inline-flex;flex-direction:column;align-items:center;font-family:"Dela Gothic One","Yu Gothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;font-weight:900;line-height:1;
+  transform:perspective(5.5em) rotateX(12deg);transform-origin:50% 100%;padding:.05em .1em .12em;pointer-events:none;user-select:none}
+.logo3d .tx{position:relative;display:inline-block;color:transparent;white-space:nowrap}
+.logo3d .tx::before,.logo3d .tx::after{content:attr(data-t);position:absolute;left:0;top:0}
+/* 上段（3D病棟オールスター）：赤〜オレンジ、斜め */
+.logo3d .l1{align-self:flex-start;font-size:.40em;letter-spacing:.02em;margin:0 0 -.12em -.2em;transform:skewX(-14deg) rotate(-4deg);z-index:2}
+.logo3d .l1::before{color:#8a0000;-webkit-text-stroke:.14em #fff4a8;text-shadow:0.0125em 0.0125em 0 #6a0000,0.0250em 0.0250em 0 #6a0000,0.0375em 0.0375em 0 #6a0000,0.0500em 0.0500em 0 #6a0000,0.0625em 0.0625em 0 #6a0000,0.0750em 0.0750em 0 #6a0000,0.0875em 0.0875em 0 #6a0000,0.11em 0.12em 0.1em rgba(0,0,0,.6)}
+.logo3d .l1::after{background:linear-gradient(180deg,#fff2a0 0%,#ffb21e 38%,#ff4d00 62%,#d10000 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.025em #ffffffaa}
+/* 下段（感謝祭）：金色の立体文字 */
+.logo3d .row2{display:flex;align-items:flex-end}
+.logo3d .l2{font-size:1em;letter-spacing:.02em}
+.logo3d .l2::before{color:#8a4b00;-webkit-text-stroke:.08em #2a1300;text-shadow:0.0050em 0.0050em 0 #5c2c00,0.0100em 0.0100em 0 #5c2c00,0.0150em 0.0150em 0 #5c2c00,0.0200em 0.0200em 0 #5c2c00,0.0250em 0.0250em 0 #5c2c00,0.0300em 0.0300em 0 #5c2c00,0.0350em 0.0350em 0 #5c2c00,0.0400em 0.0400em 0 #5c2c00,0.0450em 0.0450em 0 #5c2c00,0.0500em 0.0500em 0 #5c2c00,0.0550em 0.0550em 0 #5c2c00,0.0600em 0.0600em 0 #5c2c00,0.0650em 0.0650em 0 #5c2c00,0.0700em 0.0700em 0 #5c2c00,0.0750em 0.0750em 0 #5c2c00,0.0800em 0.0800em 0 #5c2c00,0.1em 0.11em 0.09em rgba(0,0,0,.65)}
+.logo3d .l2::after{background:linear-gradient(180deg,#fffef0 0%,#ffe95c 22%,#ffc400 45%,#e39500 52%,#fff0a0 60%,#ffd23a 75%,#b86e00 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.015em #fff8d0}
+/* 星 */
+.logo3d .st{font-family:sans-serif;font-size:.6em;margin:0 0 .6em -.05em;transform:rotate(14deg)}
+.logo3d .st.s2{font-size:.35em;margin:0 0 2.1em -.1em;transform:rotate(-10deg)}
+.logo3d .st::before{color:#8a4b00;-webkit-text-stroke:.14em #2a1300;text-shadow:0.0080em 0.0080em 0 #5c2c00,0.0160em 0.0160em 0 #5c2c00,0.0240em 0.0240em 0 #5c2c00,0.0320em 0.0320em 0 #5c2c00,0.0400em 0.0400em 0 #5c2c00,0.0480em 0.0480em 0 #5c2c00,0.0560em 0.0560em 0 #5c2c00,0.0640em 0.0640em 0 #5c2c00,0.0720em 0.0720em 0 #5c2c00,0.0800em 0.0800em 0 #5c2c00,0.1em 0.12em 0.08em rgba(0,0,0,.6)}
+.logo3d .st::after{background:linear-gradient(180deg,#fffef0,#ffe14d 40%,#e39500 55%,#ffe98a 70%,#b86e00);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.03em #fff8d0}

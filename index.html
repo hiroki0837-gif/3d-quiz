@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1640">
+<title>忘年会クイズ大会</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<script>
+  // ブラウザに古いファイルを使い回させないよう、読み込むたびに違う番号を付ける
+  (function(files){
+    var v = Date.now();
+    files.forEach(function(f){
+      if(/\.css$/.test(f)) document.write('<link rel="stylesheet" href="' + f + '?v=' + v + '">');
+      else document.write('<script src="' + f + '?v=' + v + '"><\/script>');
+    });
+  })(["logo.css"]);
+</script>
+<style>
+  :root{
+    --bg1:#0b1640; --bg2:#1b2f7a; --gold:#ffd54a; --text:#fff; --muted:#aab6e8;
+    --c1:#e53935; --c2:#1e88e5; --c3:#43a047; --c4:#f9c80e; --c5:#8e24aa;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(circle at 50% 0%,var(--bg2),var(--bg1) 70%);
+    color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    font-weight:700;min-height:100%;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;
+  }
+  header{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);border-bottom:1px solid #ffffff22}
+  header .me{color:var(--gold);max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  main{flex:1;display:flex;flex-direction:column;padding:16px;gap:14px;justify-content:center}
+  .brand{text-align:center;font-size:min(19vw,96px);margin:4px 0 6px;overflow:hidden}
+  .logo{text-align:center;font-size:30px;color:var(--gold);text-shadow:0 2px 0 #b8860b,0 0 18px #ffd54a66;letter-spacing:2px}
+  .sub{text-align:center;color:var(--muted);font-size:15px}
+  label{display:block;font-size:15px;margin:10px 0 6px;color:var(--muted)}
+  select,input{width:100%;font-size:20px;padding:12px;border-radius:12px;border:2px solid #ffffff44;background:#ffffff14;color:#fff;font-weight:700}
+  select option{color:#000}
+  .btn{display:block;width:100%;font-size:22px;padding:16px;border:0;border-radius:14px;background:linear-gradient(#ffe27a,#f2b705);color:#3a2a00;font-weight:900;margin-top:18px}
+  .btn:disabled{opacity:.5}
+  .card{background:#ffffff12;border:1px solid #ffffff22;border-radius:16px;padding:18px;text-align:center}
+  .big{font-size:26px;line-height:1.4}
+  .qno{font-size:20px;color:var(--gold);text-align:center}
+  .qtext{font-size:18px;text-align:center;line-height:1.5;color:#e8ecff}
+  .timer{font-size:44px;text-align:center;font-variant-numeric:tabular-nums;color:var(--gold)}
+  .timer.warn{color:#ff5252}
+  .choices{display:grid;gap:12px;flex:1;max-height:520px}
+  .choice{border:0;border-radius:16px;color:#fff;font-size:22px;font-weight:900;display:flex;align-items:center;gap:14px;padding:10px 16px;text-align:left;box-shadow:0 5px 0 #00000055;transition:transform .05s,opacity .2s;min-height:64px}
+  .choice .n{flex:0 0 52px;height:52px;border-radius:50%;background:#ffffffee;color:#000;display:flex;align-items:center;justify-content:center;font-size:30px}
+  .choice .t{flex:1;line-height:1.25;word-break:break-all}
+  .choice:active{transform:translateY(3px);box-shadow:0 2px 0 #00000055}
+  .choice:disabled{opacity:.35}
+  .choice.sel{opacity:1;outline:5px solid #fff}
+  .c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}.c4{background:var(--c4);color:#222}.c5{background:var(--c5)}
+  .choice .rk{flex:0 0 auto;font-size:18px;background:#000a;color:#ffd54a;border-radius:10px;padding:4px 10px}
+  .choice.picked{opacity:.55}
+  .undo{display:block;width:100%;font-size:18px;padding:10px;border-radius:12px;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:700}
+  .seqline{font-size:22px;line-height:1.6}
+  .regcd{text-align:center;font-size:22px;padding:10px;border-radius:12px;background:linear-gradient(#e53935,#9b0000);border:2px solid #fff}
+  .regcd b{font-size:40px;margin:0 6px}
+  .res-ok{color:#69f0ae;font-size:40px}
+  .res-ng{color:#ff8a80;font-size:40px}
+  .muted{color:var(--muted);font-size:15px}
+  .flash{animation:fl 1s ease-in-out infinite alternate}
+  @keyframes fl{from{opacity:1}to{opacity:.55}}
+  .off{position:fixed;left:0;right:0;bottom:0;background:#c62828;color:#fff;text-align:center;padding:6px;font-size:14px;display:none}
+</style>
+</head>
+<body>
+<header><span id="hdrL">忘年会クイズ大会</span><span class="me" id="hdrMe"></span></header>
+<main id="main"><div class="sub">接続中…</div></main>
+<div class="off" id="off">通信が切れています。電波の良い場所でお待ちください…</div>
+
+<script>
+  // ブラウザに古いファイルを使い回させないよう、読み込むたびに違う番号を付ける
+  (function(files){
+    var v = Date.now();
+    files.forEach(function(f){
+      if(/\.css$/.test(f)) document.write('<link rel="stylesheet" href="' + f + '?v=' + v + '">');
+      else document.write('<script src="' + f + '?v=' + v + '"><\/script>');
+    });
+  })(["config.js","net.js","logo.js"]);
+</script>
+<script>
+(async function(){
+  const $main = document.getElementById("main");
+  const $me = document.getElementById("hdrMe");
+  const params = new URLSearchParams(location.search);
+  const room = (params.get("room")||"").toUpperCase();
+  const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  if(!room){ $main.innerHTML = `<div class="card big">会場のモニターに出ている<br>QRコードから開いてください</div>`; return; }
+
+  let net;
+  try{ net = await QuizNet.connect(room,"player"); }
+  catch(e){ $main.innerHTML = `<div class="card">接続できませんでした。<br>電波を確認して再読み込みしてください。<br><span class="muted">${esc(e.message)}</span></div>`; return; }
+  net.onConnection = on => document.getElementById("off").style.display = on ? "none" : "block";
+
+  const LS = k => "quiz-"+room+"-"+net.uid+"-"+k;
+  let me = await net.getMyProfile();
+  let state = null;
+  // 受付中（大会名がまだ届いていない間）は「忘年会クイズ大会」とだけ出す。オープニングで本当の大会名とロゴに変わる
+  const brand = () => (state && state.title)
+    ? `<div class="brand">${QuizLogo.html(state.title, esc)}</div>`
+    : `<div class="logo" style="font-size:34px;margin:10px 0 4px">★ 忘年会クイズ大会 ★</div>`;
+  const setTitles = () => {
+    const t = (state && state.title) || "忘年会クイズ大会";
+    document.title = t;
+    document.getElementById("hdrL").textContent = t;
+  };
+  let cur = { qKey:null, t0:0, myAns:null, timerId:0 };
+
+  function loadMyAns(qKey){ try{ return JSON.parse(localStorage.getItem(LS("a-"+qKey))); }catch(e){ return null; } }
+
+  // ---------- 登録
+  function renderRegister(){
+    const jobs = (QUIZ_CONFIG.jobs||[]).map(j=>`<option>${esc(j)}</option>`).join("");
+    const last = (()=>{ try{return JSON.parse(localStorage.getItem("quiz-lastprofile"))||{};}catch(e){return {};} })();
+    $main.innerHTML = `
+      ${brand()}
+      <div class="regcd" id="regcd" style="display:none"></div>
+      <div class="sub">職種とお名前を登録してください</div>
+      <div class="card" style="text-align:left">
+        <label>職種</label>
+        <select id="job"><option value="">選んでください</option>${jobs}</select>
+        <label>お名前（モニターに表示されます）</label>
+        <input id="name" maxlength="12" placeholder="例：山田 花子" value="${esc(last.name||"")}">
+        <button class="btn" id="go">登録する</button>
+      </div>`;
+    if(last.job) document.getElementById("job").value = last.job;
+    document.getElementById("go").onclick = async ()=>{
+      const job = document.getElementById("job").value;
+      const name = document.getElementById("name").value.trim();
+      if(!job){ alert("職種を選んでください"); return; }
+      if(!name){ alert("お名前を入力してください"); return; }
+      document.getElementById("go").disabled = true;
+      me = { job, name };
+      localStorage.setItem("quiz-lastprofile", JSON.stringify(me));
+      try{ await net.register(me); }catch(e){ alert("登録に失敗しました。もう一度お試しください"); document.getElementById("go").disabled=false; return; }
+      render();
+    };
+  }
+
+  // ---------- 状態表示
+  // eliminated は「この問題より前に脱落した人」。この問題の脱落者は out で届く
+  function isOut(){ return !!(state && state.eliminated && state.eliminated[net.uid]); }
+
+  function choiceButtons(enabled, sel, correct){
+    const n = state.n||4, labels = state.labels||[];
+    let h = `<div class="choices" style="grid-template-rows:repeat(${n},1fr)">`;
+    for(let i=1;i<=n;i++){
+      const cls = "choice c"+i + (sel===i?" sel":"");
+      const dis = enabled ? "" : "disabled";
+      const mark = correct===i ? " ⭕" : "";
+      h += `<button class="${cls}" data-c="${i}" ${dis}><span class="n">${i}</span><span class="t">${esc(labels[i-1]||"")}${mark}</span></button>`;
+    }
+    return h + `</div>`;
+  }
+
+  const ansText = (a, big) => a.o ? `<span style="font-size:${big?30:22}px">${a.o.split("").join(" → ")}</span>` : `<span style="font-size:40px">${a.c}</span>`;
+  // 登録締め切りまでの残り秒数（登録フォームに表示）
+  let regIv = 0;
+  function updateRegCd(){
+    clearInterval(regIv);
+    const el = document.getElementById("regcd");
+    if(!el || !state || !state.reg || state.reg.st!=="count") { if(el) el.style.display="none"; return; }
+    const f = ()=>{
+      const rem = Math.max(0, Math.ceil((state.reg.closeAt - net.serverNow())/1000));
+      el.style.display = "block";
+      el.innerHTML = `締め切りまで あと<b>${rem}</b>秒！`;
+      if(rem<=0) clearInterval(regIv);
+    };
+    f(); regIv = setInterval(f, 200);
+  }
+  function clearTimer(){ if(cur.timerId){ cancelAnimationFrame(cur.timerId); cur.timerId=0; } }
+
+  function render(){
+    clearTimer();
+    // 入力中の登録フォームは作り直さない（入力が消えないように）
+    const regClosed = state && ((state.reg && state.reg.st==="closed") || (state.phase && state.phase!=="lobby"));
+    if(!me && regClosed){
+      $main.innerHTML = brand() + `<div class="card big">参加受付は<br>締め切りました</div><div class="sub">モニターでクイズをお楽しみください</div>`;
+      return;
+    }
+    if(!me){ if(!document.getElementById("go")) renderRegister(); updateRegCd(); return; }
+    $me.textContent = `${me.job}｜${me.name}`;
+    setTitles();
+    const s = state;
+    if(!s || s.phase==="lobby" || !s.phase){
+      $main.innerHTML = brand() + `<div class="logo">★ 登録完了 ★</div>
+        <div class="card big">${esc(me.name)} さん<br><span class="muted">${esc(me.job)}</span></div>
+        <div class="sub flash">開始までお待ちください</div>
+        ${(s && s.reg && s.reg.st!=="open") ? "" : `<div class="muted" style="text-align:center">名前を直したいときは <a href="#" id="rereg" style="color:#ffd54a">こちら</a></div>`}`;
+      const rr = document.getElementById("rereg"); if(rr) rr.onclick = e=>{ e.preventDefault(); me=null; render(); };
+      return;
+    }
+    if(s.phase==="opening"){
+      $main.innerHTML = brand() + `<div class="logo">開幕！</div><div class="sub flash">モニターに注目！</div>`;
+      return;
+    }
+    if(s.phase==="rules"){
+      $main.innerHTML = brand() + `<div class="logo">ルール説明</div><div class="sub flash">モニターに注目！</div>`;
+      return;
+    }
+    if(s.phase==="standup"){
+      $main.innerHTML = brand() + `<div class="logo">ご起立ください！</div><div class="sub flash">まもなくクイズスタート</div>`;
+      return;
+    }
+    if(s.phase==="end"){
+      $main.innerHTML = brand() + `<div class="logo">おつかれさまでした！</div><div class="card big">ご参加ありがとうございました</div>`;
+      return;
+    }
+    const qLabel = s.practice ? "練習問題" : `第${s.qNo}問`;
+    const qHead = `<div class="qno">${qLabel}</div><div class="qtext">${esc(s.text||"")}</div>`;
+    const my = loadMyAns(s.qKey);
+    const out = isOut();
+
+    if(s.phase==="intro"){
+      $main.innerHTML = s.marathon
+        ? `<div class="logo">🏃 ${esc(s.raceName||"")}</div><div class="sub">エントリー選手の紹介</div><div class="sub flash">モニターに注目！</div>`
+        : `<div class="logo">🎬 ${esc(s.introLabel||"動画")}</div><div class="sub flash">モニターの動画に注目！</div>`;   // マラソン以外の問題の前の動画
+      return;
+    }
+    if(s.phase==="title"){
+      $main.innerHTML = s.marathon
+        ? `<div class="logo">🏃 ${esc(s.raceName)}</div><div class="sub">1位でゴールするのは誰？</div><div class="sub flash">モニターに注目！</div>`
+        : `<div class="logo">${s.practice?"練習問題":`第${s.qNo}問`}</div>${s.practice?`<div class="sub">脱落はありません。操作を確認しましょう</div>`:""}<div class="sub flash">モニターに注目！</div>`;
+      return;
+    }
+    if(s.phase==="question"){
+      $main.innerHTML = qHead + (out?`<div class="card">脱落したため観戦中です</div>`:"") + (s.preview ? choiceButtons(false) : `<div class="card">選択肢は「Ready Go!」と同時に出ます</div>`) + `<div class="sub flash">まもなく解答スタート</div>`;
+      return;
+    }
+    if(s.phase==="open"){
+      if(out){ $main.innerHTML = qHead + `<div class="card big">観戦中<br><span class="muted">脱落したため解答できません</span></div>`; return; }
+      if(my){ $main.innerHTML = qHead + `<div class="card big">解答しました<br>${ansText(my,true)}<br><span class="muted">${(my.t/1000).toFixed(2)}秒</span></div>` + `<div class="sub flash">締め切りまでお待ちください</div>`; return; }
+      if(cur.qKey!==s.qKey){
+        cur.qKey = s.qKey;
+        cur.t0 = performance.now();
+        cur.recvSrv = net.serverNow() - (s.openAt||net.serverNow());
+        if(navigator.vibrate) navigator.vibrate(80);
+      }
+      if(s.order && cur.seqKey!==s.qKey){ cur.seqKey = s.qKey; cur.seq = []; }
+      $main.innerHTML = qHead + `<div class="timer" id="tm"></div>` + (s.order ? `<div class="sub" style="color:#ffd54a">${s.orderAsc?"小さい":"大きい"}順にタップ（あと <b id="left">${(s.n||4)-cur.seq.length}</b> 個）</div>` : "") + choiceButtons(true) + (s.order ? `<button class="undo" id="undo">やり直す</button>` : "");
+      if(s.order){
+        cur.seq.forEach((c,i)=>{ const b=$main.querySelector(`.choice[data-c="${c}"]`); if(b){ b.classList.add("picked"); b.disabled=true; b.insertAdjacentHTML("beforeend",`<span class="rk">${i+1}番目</span>`); } });
+        document.getElementById("undo").onclick = ()=>{ cur.seq = []; render(); };
+      }
+      const limitMs = (s.limit||10)*1000;
+      const elapsed = ()=>{
+        const local = performance.now()-cur.t0;
+        const srv = net.serverNow()-(s.openAt||0);
+        // 再接続などで受信が大幅に遅れた場合はサーバー時刻基準
+        return (s.openAt && srv-local>1500) ? srv : local;
+      };
+      const $tm = document.getElementById("tm");
+      const tick = ()=>{
+        const rem = Math.max(0, limitMs-elapsed());
+        $tm.textContent = (rem/1000).toFixed(1);
+        $tm.classList.toggle("warn", rem<=3000);
+        if(rem<=0){ $main.querySelectorAll(".choice").forEach(b=>b.disabled=true); $tm.textContent="時間切れ"; return; }
+        cur.timerId = requestAnimationFrame(tick);
+      };
+      tick();
+      $main.querySelectorAll(".choice").forEach(b=> b.onclick = async ()=>{
+        const t = Math.round(elapsed());
+        if(t>limitMs) return;
+        const c = +b.dataset.c;
+        let a;
+        if(s.order){
+          if(cur.seq.includes(c)) return;
+          cur.seq.push(c);
+          if(navigator.vibrate) navigator.vibrate(15);
+          if(cur.seq.length < (s.n||4)){ render(); return; }
+          a = { o: cur.seq.join(""), t };   // 4つ目を押した時点で確定
+        }else a = { c, t };
+        localStorage.setItem(LS("a-"+s.qKey), JSON.stringify(a));
+        if(navigator.vibrate) navigator.vibrate(30);
+        render();
+        try{ await net.answer(s.qKey, a); }
+        catch(e){ /* 既に送信済みなど */ }
+      });
+      return;
+    }
+    if(s.phase==="video"){
+      $main.innerHTML = `<div class="logo">🏃 レース中！</div><div class="card big">${my?`あなたの予想：<span style="font-size:40px">${my.c}</span><br><span style="font-size:20px">${esc((s.labels||[])[my.c-1]||"")}</span>`:(out?"観戦中":`<span class="muted">予想なし</span>`)}</div><div class="sub flash">モニターでレースを見守ってください</div>`;
+      return;
+    }
+    if(s.phase==="closed" || s.phase==="dist"){
+      $main.innerHTML = qHead + `<div class="card big">締め切り！<br>${my?`あなたの解答：${ansText(my,true)}<br><span class="muted">${(my.t/1000).toFixed(2)}秒</span>`:(out?"観戦中":`<span class="muted">未解答</span>`)}</div><div class="sub flash">正解発表をお待ちください</div>`;
+      return;
+    }
+    if(s.phase==="answer" || s.phase==="rank"){
+      let res;
+      if(out && !my) res = `<div class="muted">観戦中</div>`;
+      else if(!my) res = `<div class="res-ng">未解答</div>`;
+      else if(s.order ? my.o===s.correctOrder : my.c===s.correct) res = `<div class="res-ok">⭕ ${s.marathon?"的中！":"正解！"}</div><div class="muted">${(my.t/1000).toFixed(2)}秒</div>`;
+      else res = `<div class="res-ng">❌ ${s.marathon?"はずれ":"不正解"}</div><div class="muted">あなたの${s.marathon?"予想":"解答"}：${my.o?my.o.split("").join("→"):my.c}</div>`;
+      let extra = "";
+      const iWrong = !out && (!my || (s.order ? my.o!==s.correctOrder : my.c!==s.correct));
+      if(s.wrongOut && iWrong) extra += `<div class="card big" style="background:#c6282855">不正解のため脱落です<br><span class="muted">着席して、このあとは観戦してください</span></div>`;
+      if(s.phase==="rank" && s.outShown && s.out===net.uid) extra = `<div class="card big" style="background:#c6282855">残念…<br>あなたが一番遅い正解者で<br>脱落です！</div>`;
+      if(s.phase==="rank" && s.winnerShown && s.winner===net.uid) extra = `<div class="card big" style="background:#ffd54a33;color:#ffd54a">🏆 優勝！ 🏆<br>おめでとうございます！</div>`;
+      $main.innerHTML = qHead + `<div class="card big">${s.marathon?"1位は":"正解は"} <span style="font-size:${s.order?28:40}px">${s.order?(s.correctOrder||"").split("").join(" → "):s.correct}</span>${s.answerName?`<br><span style="font-size:24px;color:#ffd54a">${esc(s.answerName)}</span>`:(s.marathon?`<br><span style="font-size:20px">${esc((s.labels||[])[s.correct-1]||"")}</span>`:"")}<br>${res}</div>` + extra;
+      return;
+    }
+    $main.innerHTML = `<div class="sub">お待ちください</div>`;
+  }
+
+  net.onState(st => {
+    state = st;
+    // デモモードでは司会側から自分の登録情報が返ってこないので手元の値を使う
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
