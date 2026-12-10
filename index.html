@@ -88,9 +88,18 @@
   const $main = document.getElementById("main");
   const $me = document.getElementById("hdrMe");
   const params = new URLSearchParams(location.search);
-  const room = (params.get("room")||"").toUpperCase();
+  let room = (params.get("room")||"").toUpperCase();
   const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+  // 紙のQRコード（部屋コードなし）で開いたとき：今日の部屋へ案内する（2026-12-10）
+  const LOBBY = (window.QUIZ_CONFIG||{}).lobby;
+  if(!room && LOBBY && QuizNet.useFirebase()){
+    $main.innerHTML = `<div class="card big">接続中…</div>`;
+    let lb = null;
+    try{ lb = await QuizNet.lobbyRoom(LOBBY); }catch(e){}
+    if(lb && lb.room && lb.phase==="lobby"){ room = lb.room; history.replaceState(null,"","?room="+room); }
+    else{ $main.innerHTML = `<div class="card big">まだ受付が始まっていません</div><div class="card">司会の受付画面が出てから、もう一度QRコードを読み取るか、<br><button onclick="location.reload()" style="font-size:18px;padding:10px 22px;margin-top:10px">ここを押して読み直し</button><br><span class="muted">すでに始まっている場合は、会場のモニターのQRコードを読み取ってください</span></div>`; return; }
+  }
   if(!room){ $main.innerHTML = `<div class="card big">会場のモニターに出ている<br>QRコードから開いてください</div>`; return; }
 
   let net;
@@ -125,13 +134,23 @@
       <div class="card" style="text-align:left">
         <label>職種</label>
         <select id="job"><option value="">選んでください</option>${jobs}</select>
+        <input id="jobOther" maxlength="12" placeholder="職種を入力（例：臨床工学技士）" style="display:none;margin-top:8px">
         <label>お名前（モニターに表示されます）</label>
         <input id="name" maxlength="12" placeholder="例：山田 花子" value="${esc(last.name||"")}">
         <button class="btn" id="go">登録する</button>
       </div>`;
-    if(last.job) document.getElementById("job").value = last.job;
+    // 「その他（手動入力）」を選ぶと、職種を自分で入力する欄が出る
+    const $job = document.getElementById("job"), $jo = document.getElementById("jobOther");
+    const otherOpt = (QUIZ_CONFIG.jobs||[]).find(j=>j.includes("手動入力"));
+    const syncOther = ()=>{ const on = !!otherOpt && $job.value===otherOpt; $jo.style.display = on ? "" : "none"; if(on) $jo.focus(); };
+    $job.onchange = syncOther;
+    if(last.job){
+      if((QUIZ_CONFIG.jobs||[]).includes(last.job) && last.job!==otherOpt) $job.value = last.job;
+      else if(otherOpt){ $job.value = otherOpt; $jo.value = last.job; $jo.style.display = ""; }
+    }
     document.getElementById("go").onclick = async ()=>{
-      const job = document.getElementById("job").value;
+      let job = $job.value;
+      if(otherOpt && job===otherOpt){ job = $jo.value.trim(); if(!job){ alert("職種を入力してください"); $jo.focus(); return; } }
       const name = document.getElementById("name").value.trim();
       if(!job){ alert("職種を選んでください"); return; }
       if(!name){ alert("お名前を入力してください"); return; }

@@ -56,6 +56,14 @@
         const v = r.snapshot.val();
         return v === uid;
       },
+      // 紙のQRコード用：固定の「案内用の部屋」に、今日の部屋コードを書いておく（2026-12-10）
+      async setLobby(lobby, to) {
+        const lb = db.ref("rooms/" + lobby);
+        const r = await lb.child("host").transaction((cur) => (cur ? undefined : uid));
+        if (r.snapshot.val() !== uid) return false;
+        await lb.child("state").set({ to, ts: firebase.database.ServerValue.TIMESTAMP });
+        return true;
+      },
       setState(s) {
         return base.child("state").set(Object.assign({}, s, { ts: firebase.database.ServerValue.TIMESTAMP }));
       },
@@ -231,6 +239,18 @@
     useFirebase: () => !!(window.QUIZ_CONFIG && window.QUIZ_CONFIG.firebase),
     connect(room, role) {
       return this.useFirebase() ? connectFirebase(room) : connectDemo(room, role);
+    },
+    // 紙のQRコード（部屋コードなし）で開いたとき：案内用の部屋から今日の部屋コードと、その部屋の場面を読む
+    async lobbyRoom(lobby) {
+      if (!this.useFirebase()) return null;
+      for (const src of FB_LIBS) await loadScript(src);
+      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.QUIZ_CONFIG.firebase);
+      await app.auth().signInAnonymously();
+      const db = app.database();
+      const to = (await db.ref("rooms/" + lobby + "/state/to").once("value")).val();
+      if (!to) return null;
+      const phase = (await db.ref("rooms/" + to + "/state/phase").once("value")).val();
+      return { room: String(to).toUpperCase(), phase };
     },
   };
 })();
