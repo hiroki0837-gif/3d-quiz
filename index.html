@@ -144,10 +144,8 @@
     const otherOpt = (QUIZ_CONFIG.jobs||[]).find(j=>j.includes("手動入力"));
     const syncOther = ()=>{ const on = !!otherOpt && $job.value===otherOpt; $jo.style.display = on ? "" : "none"; if(on) $jo.focus(); };
     $job.onchange = syncOther;
-    if(last.job){
-      if((QUIZ_CONFIG.jobs||[]).includes(last.job) && last.job!==otherOpt) $job.value = last.job;
-      else if(otherOpt){ $job.value = otherOpt; $jo.value = last.job; $jo.style.display = ""; }
-    }
+    // 職種は毎回「選んでください」から選んでもらう（前回の職種は入れない・2026-12-10）
+    $job.value = "";
     document.getElementById("go").onclick = async ()=>{
       let job = $job.value;
       if(otherOpt && job===otherOpt){ job = $jo.value.trim(); if(!job){ alert("職種を入力してください"); $jo.focus(); return; } }
