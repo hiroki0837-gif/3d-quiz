@@ -220,6 +220,7 @@
     if(s.phase==="intro"){
       $main.innerHTML = s.marathon
         ? `<div class="logo">🏃 ${esc(s.raceName||"")}</div><div class="sub">エントリー選手の紹介</div><div class="sub flash">モニターに注目！</div>`
+        : s.introImg ? `<div class="logo">📷 ${esc(s.introLabel||"写真")}</div><div class="sub flash">モニターの写真に注目！</div>`
         : `<div class="logo">🎬 ${esc(s.introLabel||"動画")}</div><div class="sub flash">モニターの動画に注目！</div>`;   // マラソン以外の問題の前の動画
       return;
     }
