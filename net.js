@@ -64,6 +64,15 @@
         await lb.child("state").set({ to, ts: firebase.database.ServerValue.TIMESTAMP });
         return true;
       },
+      // 最初に案内用の部屋を使ったPC以外（お店のPCなど）からは、鍵で署名した案内先を書く（2026-12-11）
+      async setLobbySigned(lobby, to, jwk) {
+        const key = await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+        const ts = Date.now() + offset;
+        const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(lobby + "|" + to + "|" + ts));
+        const b64 = btoa(String.fromCharCode(...new Uint8Array(sig)));
+        await db.ref("rooms/" + lobby + "/players/" + uid).set({ to, ts, sig: b64 });
+        return true;
+      },
       setState(s) {
         return base.child("state").set(Object.assign({}, s, { ts: firebase.database.ServerValue.TIMESTAMP }));
       },
@@ -247,7 +256,22 @@
       const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.QUIZ_CONFIG.firebase);
       await app.auth().signInAnonymously();
       const db = app.database();
-      const to = (await db.ref("rooms/" + lobby + "/state/to").once("value")).val();
+      // 案内先の候補：最初のPCが書いたもの（state）と、鍵で署名されたもの（players）。一番新しいものを使う
+      const lb = (await db.ref("rooms/" + lobby).once("value")).val() || {};
+      let best = lb.state && lb.state.to ? { to: lb.state.to, ts: lb.state.ts || 0 } : null;
+      const pub = window.QUIZ_CONFIG.lobbyKey;
+      if (pub && lb.players && crypto.subtle) {
+        try {
+          const key = await crypto.subtle.importKey("jwk", pub, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+          for (const p of Object.values(lb.players)) {
+            if (!p || !p.to || !p.sig || !p.ts || (best && p.ts <= best.ts)) continue;
+            const sig = Uint8Array.from(atob(p.sig), (c) => c.charCodeAt(0));
+            const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, sig, new TextEncoder().encode(lobby + "|" + p.to + "|" + p.ts));
+            if (ok) best = { to: p.to, ts: p.ts };
+          }
+        } catch (e) {}
+      }
+      const to = best && best.to;
       if (!to) return null;
       const phase = (await db.ref("rooms/" + to + "/state/phase").once("value")).val();
       return { room: String(to).toUpperCase(), phase };
